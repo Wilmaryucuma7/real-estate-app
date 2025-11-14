@@ -54,7 +54,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
 
   return (
     <main className="min-h-screen pb-16">
-      <nav className="container-custom py-4" aria-label="breadcrumb">
+      <nav className="container-custom py-4!" aria-label="breadcrumb">
         <BackButton href={ROUTES.HOME}>Back to properties</BackButton>
       </nav>
 
