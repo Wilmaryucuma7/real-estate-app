@@ -16,7 +16,7 @@ interface OwnerCardListProps {
 
 export function OwnerCardList({ owner }: OwnerCardListProps) {
   return (
-    <Link href={ROUTES.OWNER_PROPERTIES(owner.idOwner)}>
+    <Link href={ROUTES.OWNER_PROPERTIES(owner.idOwner)} >
       <Card hover className="p-6 h-full">
         <div className="flex items-start gap-4">
           <div className="relative h-20 w-20 rounded-full overflow-hidden shrink-0">
@@ -29,7 +29,7 @@ export function OwnerCardList({ owner }: OwnerCardListProps) {
                 className="object-cover"
               />
             ) : (
-              <div className="h-full w-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-3xl font-bold">
+              <div className="h-full w-full bg-linear-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-3xl font-bold">
                 {owner.name.charAt(0).toUpperCase()}
               </div>
             )}

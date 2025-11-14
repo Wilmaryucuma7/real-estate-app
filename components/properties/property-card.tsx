@@ -10,14 +10,15 @@ import { Card } from '@/components/ui';
 import { formatCurrency } from '@/lib/utils/helpers';
 import { ROUTES } from '@/lib/config/constants';
 import type { PropertyDto } from '@/lib/types/api.types';
-import { OwnerBadge } from './owner-badge';
-import { OwnerBadgeSkeleton } from './owner-badge-skeleton';
+import { OwnerBadge } from '@/components/properties/owner-badge';
+import { OwnerBadgeSkeleton } from '@/components/properties/owner-badge-skeleton';
 
 interface PropertyCardProps {
   property: PropertyDto;
+  hideOwner?: boolean;
 }
 
-export function PropertyCard({ property }: PropertyCardProps) {
+export function PropertyCard({ property, hideOwner = false }: PropertyCardProps) {
   return (
     <Link href={ROUTES.PROPERTY_DETAIL(property.slug)}>
       <Card hover className="h-full flex flex-col">
@@ -39,7 +40,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
           
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4 line-clamp-1 flex items-center gap-2">
             <svg
-              className="h-4 w-4 flex-shrink-0"
+              className="h-4 w-4 shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -70,9 +71,11 @@ export function PropertyCard({ property }: PropertyCardProps) {
               </div>
             </div>
 
-            <Suspense fallback={<OwnerBadgeSkeleton />}>
-              <OwnerBadge ownerId={property.idOwner} />
-            </Suspense>
+            {!hideOwner && (
+              <Suspense fallback={<OwnerBadgeSkeleton />}>
+                <OwnerBadge ownerId={property.idOwner} />
+              </Suspense>
+            )}
           </div>
         </div>
       </Card>

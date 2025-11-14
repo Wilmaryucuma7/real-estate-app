@@ -1,7 +1,3 @@
-/**
- * API Client
- * Base fetch wrapper with error handling and type safety
- */
 
 import { API_CONFIG } from '@/lib/config/constants';
 import { ApiError, type ProblemDetails } from '@/lib/types/api.types';
@@ -10,9 +6,6 @@ interface FetchOptions extends RequestInit {
   timeout?: number;
 }
 
-/**
- * Base API fetch function with error handling
- */
 async function apiFetch<T>(
   endpoint: string,
   options: FetchOptions = {}
@@ -32,6 +25,7 @@ async function apiFetch<T>(
         'Content-Type': 'application/json',
         ...fetchOptions.headers,
       },
+      
     });
 
     clearTimeout(timeoutId);
@@ -42,7 +36,7 @@ async function apiFetch<T>(
       try {
         errorDetails = await response.json();
       } catch {
-        // If parsing fails, errorDetails remains undefined
+        
       }
 
       throw new ApiError(
@@ -72,9 +66,6 @@ async function apiFetch<T>(
   }
 }
 
-/**
- * GET request
- */
 export async function apiGet<T>(
   endpoint: string,
   options?: FetchOptions
@@ -85,9 +76,6 @@ export async function apiGet<T>(
   });
 }
 
-/**
- * POST request
- */
 export async function apiPost<T>(
   endpoint: string,
   data?: unknown,
@@ -100,9 +88,6 @@ export async function apiPost<T>(
   });
 }
 
-/**
- * PUT request
- */
 export async function apiPut<T>(
   endpoint: string,
   data?: unknown,
@@ -115,9 +100,6 @@ export async function apiPut<T>(
   });
 }
 
-/**
- * DELETE request
- */
 export async function apiDelete<T>(
   endpoint: string,
   options?: FetchOptions

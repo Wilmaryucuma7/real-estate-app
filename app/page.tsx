@@ -1,12 +1,8 @@
-/**
- * Home Page - Properties List
- * Server-side rendered page with property filtering and pagination
- */
 
 import { Suspense } from 'react';
 import { getProperties } from '@/lib/api';
 import { PropertiesFilter, PropertiesGrid } from '@/components/properties';
-import { Pagination } from '@/components/ui';
+import { PaginationClient } from '@/components/properties/pagination-client';
 import { PropertyCardSkeleton } from '@/components/ui/skeletons';
 import { ErrorMessage } from '@/components/ui';
 import { PAGINATION } from '@/lib/config/constants';
@@ -26,12 +22,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const page = parseInt(params.page || '1', 10);
 
   return (
-    <div className="container-custom py-8">
-      {/* Hero Section */}
-      <section className="mb-12 text-center animate-slide-up">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4">
-          Discover Your Dream Property
-        </h1>
+    <main className="container-custom py-8">
+      
+      <section className="mb-12 text-center animate-slide-up" aria-labelledby="home-hero-heading">
+        <header>
+          <h1 id="home-hero-heading" className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4">
+            Discover Your Dream Property
+          </h1>
+        </header>
         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
           Browse through our curated collection of premium properties.
           Find the perfect place that matches your lifestyle.
@@ -39,15 +37,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Filters Sidebar */}
-        <aside className="lg:col-span-1">
+        
+        <aside className="lg:col-span-1" aria-label="Property Filters">
           <div className="sticky top-24">
             <PropertiesFilter />
           </div>
         </aside>
 
-        {/* Properties Grid */}
-        <div className="lg:col-span-3">
+        
+        <section className="lg:col-span-3" aria-labelledby="properties-list-heading">
           <Suspense
             key={JSON.stringify(params)}
             fallback={
@@ -71,9 +69,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               page={page}
             />
           </Suspense>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -92,8 +90,10 @@ async function PropertiesContent({
   maxPrice,
   page,
 }: PropertiesContentProps) {
+  let response;
+  
   try {
-    const response = await getProperties({
+    response = await getProperties({
       name,
       address,
       minPrice: minPrice ? parseFloat(minPrice) : undefined,
@@ -101,70 +101,47 @@ async function PropertiesContent({
       page,
       pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
     });
-
-    return (
-      <div className="space-y-8">
-        {/* Results Header */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold text-foreground">
-            {response.totalCount} {response.totalCount === 1 ? 'Property' : 'Properties'} Found
-          </h2>
-        </div>
-
-        {/* Properties Grid */}
-        <PropertiesGrid properties={response.data} />
-
-        {/* Pagination */}
-        <PaginationClient
-          currentPage={response.page}
-          totalPages={response.totalPages}
-          hasNextPage={response.hasNextPage}
-          hasPreviousPage={response.hasPreviousPage}
-        />
-      </div>
-    );
   } catch (error) {
     console.error('Error fetching properties:', error);
+    
+    
+    const { ApiError } = await import('@/lib/types/api.types');
+    
+    let errorMessage = 'Please try again later.';
+    
+    if (error instanceof ApiError) {
+      errorMessage = error.getUserFriendlyMessage();
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    
     return (
       <ErrorMessage
         title="Failed to load properties"
-        message={error instanceof Error ? error.message : 'Please try again later.'}
+        message={errorMessage}
       />
     );
   }
-}
-
-'use client';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
-function PaginationClient({
-  currentPage,
-  totalPages,
-  hasNextPage,
-  hasPreviousPage,
-}: {
-  currentPage: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const handlePageChange = (newPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
-    router.push(`?${params.toString()}`, { scroll: false });
-  };
 
   return (
-    <Pagination
-      currentPage={currentPage}
-      totalPages={totalPages}
-      onPageChange={handlePageChange}
-      hasNextPage={hasNextPage}
-      hasPreviousPage={hasPreviousPage}
-    />
+    <section className="space-y-8" aria-labelledby="properties-list-heading">
+      
+      <header className="flex items-center justify-between">
+        <h2 id="properties-list-heading" className="text-2xl font-semibold text-foreground">
+          {response.totalCount} {response.totalCount === 1 ? 'Property' : 'Properties'} Found
+        </h2>
+      </header>
+
+      
+      <PropertiesGrid properties={response.data} />
+
+      
+      <PaginationClient
+        currentPage={response.page}
+        totalPages={response.totalPages}
+        hasNextPage={response.hasNextPage}
+        hasPreviousPage={response.hasPreviousPage}
+      />
+    </section>
   );
 }

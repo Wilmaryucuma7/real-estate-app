@@ -5,7 +5,7 @@
 
 import { OwnerCardList } from './owner-card-list';
 import { OwnerCardSkeleton } from '@/components/ui/skeletons';
-import { EmptyState } from '@/components/ui';
+import { EmptyState, ErrorBoundary } from '@/components/ui';
 import type { OwnerDto } from '@/lib/types/api.types';
 
 interface OwnersGridProps {
@@ -51,7 +51,9 @@ export function OwnersGrid({ owners, isLoading }: OwnersGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
       {owners.map((owner) => (
-        <OwnerCardList key={owner.idOwner} owner={owner} />
+        <ErrorBoundary key={owner.idOwner}>
+          <OwnerCardList owner={owner} />
+        </ErrorBoundary>
       ))}
     </div>
   );

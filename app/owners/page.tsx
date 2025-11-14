@@ -6,7 +6,7 @@
 import { Suspense } from 'react';
 import { getOwners } from '@/lib/api';
 import { OwnersGrid } from '@/components/owners';
-import { Pagination } from '@/components/ui';
+import { OwnersPaginationClient } from '@/components/owners/owners-pagination-client';
 import { OwnerCardSkeleton } from '@/components/ui/skeletons';
 import { PAGINATION } from '@/lib/config/constants';
 import type { Metadata } from 'next';
@@ -82,47 +82,12 @@ async function OwnersContent({ page }: OwnersContentProps) {
       <OwnersGrid owners={response.data} />
 
       {/* Pagination */}
-      <PaginationClient
+      <OwnersPaginationClient
         currentPage={response.page}
         totalPages={response.totalPages}
         hasNextPage={response.hasNextPage}
         hasPreviousPage={response.hasPreviousPage}
       />
     </div>
-  );
-}
-
-'use client';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
-function PaginationClient({
-  currentPage,
-  totalPages,
-  hasNextPage,
-  hasPreviousPage,
-}: {
-  currentPage: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const handlePageChange = (newPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
-    router.push(`/owners?${params.toString()}`, { scroll: false });
-  };
-
-  return (
-    <Pagination
-      currentPage={currentPage}
-      totalPages={totalPages}
-      onPageChange={handlePageChange}
-      hasNextPage={hasNextPage}
-      hasPreviousPage={hasPreviousPage}
-    />
   );
 }

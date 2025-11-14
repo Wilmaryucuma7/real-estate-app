@@ -5,8 +5,8 @@
 
 import { getOwnerById } from '@/lib/api';
 import { ROUTES } from '@/lib/config/constants';
-import Link from 'next/link';
 import Image from 'next/image';
+import { OwnerBadgeLink } from './owner-badge-link';
 
 interface OwnerBadgeProps {
   ownerId: string;
@@ -16,11 +16,7 @@ export async function OwnerBadge({ ownerId }: OwnerBadgeProps) {
   const owner = await getOwnerById(ownerId);
 
   return (
-    <Link
-      href={ROUTES.OWNER_PROPERTIES(owner.idOwner)}
-      onClick={(e) => e.stopPropagation()}
-      className="flex items-center gap-3 p-3 glass rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-smooth group"
-    >
+    <OwnerBadgeLink href={ROUTES.OWNER_PROPERTIES(owner.idOwner)}>
       <div className="relative h-10 w-10 rounded-full overflow-hidden flex-shrink-0">
         {owner.photo ? (
           <Image
@@ -59,6 +55,6 @@ export async function OwnerBadge({ ownerId }: OwnerBadgeProps) {
           d="M9 5l7 7-7 7"
         />
       </svg>
-    </Link>
+    </OwnerBadgeLink>
   );
 }

@@ -11,3 +11,5 @@ export * from './skeletons';
 export * from './empty-state';
 export * from './error-message';
 export * from './pagination';
+export * from './pagination-wrapper';
+export * from './error-boundary';

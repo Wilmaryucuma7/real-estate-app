@@ -3,14 +3,12 @@
  * Dynamic route: /properties/[slug]
  * Shows property details, owner info, and transaction traces
  */
-
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import Link from 'next/link';
+import { BackButton } from '@/components/ui/back-button';
 import { getPropertyBySlug, getPropertyTraces } from '@/lib/api';
-import { OwnerCard } from '@/components/properties/owner-card';
-import { PropertyTraces } from '@/components/properties/property-traces';
+import { OwnerCard, PropertyTraces } from '@/components/properties';
 import { OwnerCardSkeleton, TraceSkeleton } from '@/components/ui/skeletons';
 import { Badge } from '@/components/ui';
 import { formatCurrency } from '@/lib/utils/helpers';
@@ -40,6 +38,7 @@ export async function generateMetadata({ params }: PropertyDetailPageProps): Pro
   }
 }
 
+
 export default async function PropertyDetailPage({ params }: PropertyDetailPageProps) {
   const { slug } = await params;
 
@@ -50,65 +49,63 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
     notFound();
   }
 
-  // Get the main image (first enabled image or fallback)
-  const mainImage = property.images.find(img => img.enabled)?.file || property.images[0]?.file;
+  
+  const mainImage = property.images?.find(img => img.enabled)?.file || property.images?.[0]?.file || property.image;
 
   return (
-    <div className="min-h-screen pb-16">
-      {/* Back Button */}
-      <div className="container-custom py-4">
-        <Link
-          href={ROUTES.HOME}
-          className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors"
-        >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to properties
-        </Link>
-      </div>
+    <main className="min-h-screen pb-16">
+      <nav className="container-custom py-4" aria-label="breadcrumb">
+        <BackButton href={ROUTES.HOME}>Back to properties</BackButton>
+      </nav>
 
-      <div className="container-custom">
+      <section className="container-custom">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Image Gallery */}
-            <div className="glass rounded-3xl overflow-hidden animate-slide-up">
+          
+          <article className="lg:col-span-2 space-y-8">
+            
+            <section className="space-y-4 animate-slide-up" aria-labelledby="property-images-heading">
+              
               {mainImage && (
-                <div className="relative h-96 lg:h-[500px] w-full">
-                  <Image
-                    src={mainImage}
-                    alt={property.name}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 66vw"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
+                <figure className="glass rounded-3xl overflow-hidden">
+                  <div className="relative h-96 lg:h-[500px] w-full">
+                    <Image
+                      src={mainImage}
+                      alt={property.name}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 66vw"
+                      className="object-cover"
+                      priority
+                    />
+                  </div>
+                </figure>
               )}
               
-              {/* Thumbnail Gallery */}
+              
               {property.images.length > 1 && (
-                <div className="grid grid-cols-4 gap-2 p-4">
-                  {property.images.filter(img => img.enabled).slice(0, 4).map((image) => (
-                    <div key={image.idPropertyImage} className="relative h-24 rounded-lg overflow-hidden">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {property.images.filter(img => img.enabled).slice(1, 4).map((image) => (
+                    <figure 
+                      key={image.idPropertyImage} 
+                      className="glass rounded-2xl overflow-hidden relative h-40 md:h-48 hover:scale-[1.02] transition-transform duration-300 cursor-pointer"
+                    >
                       <Image
                         src={image.file}
                         alt={property.name}
                         fill
-                        sizes="150px"
+                        sizes="(max-width: 768px) 50vw, 33vw"
                         className="object-cover"
                       />
-                    </div>
+                      <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 hover:opacity-100 transition-opacity" />
+                    </figure>
                   ))}
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* Property Information */}
-            <div className="glass rounded-3xl p-8 space-y-6 animate-slide-up">
-              <div>
-                <h1 className="text-4xl font-bold text-foreground mb-3">
+            
+            <section className="glass rounded-3xl p-8 space-y-6 animate-slide-up" aria-labelledby="property-info-heading">
+              <header>
+                <h1 id="property-info-heading" className="text-4xl font-bold text-foreground mb-3">
                   {property.name}
                 </h1>
                 <p className="text-lg text-slate-600 dark:text-slate-400 flex items-center gap-2">
@@ -118,7 +115,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   </svg>
                   {property.address}
                 </p>
-              </div>
+              </header>
 
               <div className="flex items-center gap-4">
                 <Badge variant="primary">
@@ -135,17 +132,18 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   {formatCurrency(property.price)}
                 </p>
               </div>
-            </div>
+            </section>
 
-            {/* Property Traces */}
-            <div className="glass rounded-3xl p-8 space-y-6 animate-slide-up">
-              <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Transaction History
-              </h2>
-              
+            
+            <section className="glass rounded-3xl p-8 space-y-6 animate-slide-up" aria-labelledby="property-traces-heading">
+              <header>
+                <h2 id="property-traces-heading" className="text-2xl font-bold text-foreground flex items-center gap-2">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Transaction History
+                </h2>
+              </header>
               <Suspense fallback={
                 <div className="space-y-4">
                   {Array.from({ length: 3 }).map((_, i) => (
@@ -155,21 +153,20 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               }>
                 <PropertyTracesWrapper slug={slug} />
               </Suspense>
-            </div>
-          </div>
+            </section>
+          </article>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
+          
+          <aside className="lg:col-span-1" aria-label="Owner Information">
             <div className="sticky top-24 space-y-6">
-              {/* Owner Information */}
               <Suspense fallback={<OwnerCardSkeleton />}>
                 <OwnerCard ownerId={property.idOwner} />
               </Suspense>
             </div>
-          </div>
+          </aside>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

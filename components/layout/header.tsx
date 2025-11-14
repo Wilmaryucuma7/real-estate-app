@@ -8,11 +8,11 @@ import { ROUTES } from '@/lib/config/constants';
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 glass border-b border-slate-200 dark:border-slate-800">
+    <header className="sticky top-0 z-50 glass border-b border-slate-200 dark:border-slate-800 py-3">
       <div className="container-custom">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between">
           <Link href={ROUTES.HOME} className="flex items-center gap-3 group">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
+            <div className="h-10 w-10 rounded-xl bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
               RE
             </div>
             <div>

@@ -6,9 +6,9 @@
 /* ============================================ */
 
 :root {
-  /* Colors */
-  --background: #f8f9fa;
-  --foreground: #1a1a1a;
+  /* Colors - Esquema luminoso y acogedor para Real Estate */
+  --background: #fafbfc;
+  --foreground: #1e293b;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #64748b;
@@ -16,10 +16,10 @@
   --muted: #f1f5f9;
   --border: rgba(226, 232, 240, 0.8);
   
-  /* Glass effect */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-shadow: rgba(0, 0, 0, 0.1);
+  /* Glass effect - Más luminoso */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: rgba(0, 0, 0, 0.08);
   
   /* Spacing */
   --radius: 16px;
@@ -45,17 +45,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Dark mode más suave y elegante */
+    --background: #1a1d29;
+    --foreground: #f1f5f9;
     --primary: #3b82f6;
     --secondary: #94a3b8;
     --accent: #a78bfa;
-    --muted: #1e293b;
-    --border: rgba(51, 65, 85, 0.8);
+    --muted: #252938;
+    --border: rgba(71, 85, 105, 0.6);
     
-    --glass-bg: rgba(15, 15, 15, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-shadow: rgba(0, 0, 0, 0.3);
+    --glass-bg: rgba(37, 41, 56, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: rgba(0, 0, 0, 0.2);
   }
 }
 

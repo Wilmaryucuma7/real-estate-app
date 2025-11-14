@@ -1,7 +1,3 @@
-/**
- * API Response Types based on Swagger Schema
- * These types represent the data structures returned by the Real Estate API
- */
 
 // ============================================
 // Owner Types
@@ -25,9 +21,6 @@ export interface OwnerDtoPagedResponse {
   hasNextPage: boolean;
 }
 
-// ============================================
-// Property Types
-// ============================================
 
 export interface PropertyDto {
   slug: string;
@@ -53,6 +46,7 @@ export interface PropertyDetailDto {
   price: number;
   codeInternal: string;
   year: number;
+  image: string;
   images: PropertyImageDto[];
 }
 
@@ -66,9 +60,6 @@ export interface PropertyDtoPagedResponse {
   hasNextPage: boolean;
 }
 
-// ============================================
-// Property Trace Types
-// ============================================
 
 export interface PropertyTraceDto {
   idPropertyTrace: string;
@@ -78,9 +69,6 @@ export interface PropertyTraceDto {
   tax: number;
 }
 
-// ============================================
-// Error Types
-// ============================================
 
 export interface ProblemDetails {
   type?: string;
@@ -91,11 +79,8 @@ export interface ProblemDetails {
   [key: string]: unknown;
 }
 
-// ============================================
-// Query Parameter Types
-// ============================================
 
-export interface PropertyFilters {
+export interface PropertyFilters extends Record<string, string | number | boolean | undefined> {
   name?: string;
   address?: string;
   minPrice?: number;
@@ -104,14 +89,10 @@ export interface PropertyFilters {
   pageSize?: number;
 }
 
-export interface PaginationParams {
+export interface PaginationParams extends Record<string, string | number | boolean | undefined> {
   page?: number;
   pageSize?: number;
 }
-
-// ============================================
-// API Error Type
-// ============================================
 
 export class ApiError extends Error {
   constructor(
@@ -121,5 +102,29 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = 'ApiError';
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, ApiError);
+    }
+  }
+  get isNetworkError(): boolean {
+    return this.status === 0 || this.status === 408;
+  }
+  get isServerError(): boolean {
+    return this.status >= 500;
+  }
+  get isClientError(): boolean {
+    return this.status >= 400 && this.status < 500;
+  }
+  getUserFriendlyMessage(): string {
+    if (this.isNetworkError) {
+      return 'Network error. Please check your internet connection.';
+    }
+    if (this.isServerError) {
+      return 'Server error. Please try again later.';
+    }
+    if (this.status === 404) {
+      return 'The requested resource was not found.';
+    }
+    return this.message || 'An error occurred. Please try again.';
   }
 }

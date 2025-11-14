@@ -1,7 +1,3 @@
-/**
- * Owners API Service
- * Handles all owner-related API calls
- */
 
 import { apiGet } from './client';
 import { createSearchParams } from '@/lib/utils/helpers';
@@ -12,9 +8,6 @@ import type {
   PaginationParams,
 } from '@/lib/types/api.types';
 
-/**
- * Fetch paginated owners
- */
 export async function getOwners(
   params: PaginationParams = {}
 ): Promise<OwnerDtoPagedResponse> {
@@ -24,16 +17,10 @@ export async function getOwners(
   return apiGet<OwnerDtoPagedResponse>(endpoint);
 }
 
-/**
- * Fetch owner by ID
- */
 export async function getOwnerById(id: string): Promise<OwnerDto> {
   return apiGet<OwnerDto>(`/Owners/${id}`);
 }
 
-/**
- * Fetch properties owned by a specific owner
- */
 export async function getOwnerProperties(
   id: string,
   params: PaginationParams = {}

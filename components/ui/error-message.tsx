@@ -7,13 +7,21 @@ interface ErrorMessageProps {
   title?: string;
   message: string;
   retry?: () => void;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
 }
 
 export function ErrorMessage({ 
   title = 'Something went wrong',
   message, 
-  retry 
+  retry,
+  action
 }: ErrorMessageProps) {
+  const handleClick = action?.onClick || retry;
+  const buttonLabel = action?.label || 'Try Again';
+  
   return (
     <div className="glass rounded-2xl p-8 text-center">
       <div className="mb-4">
@@ -37,12 +45,12 @@ export function ErrorMessage({
       <p className="text-slate-500 dark:text-slate-400 mb-4">
         {message}
       </p>
-      {retry && (
+      {handleClick && (
         <button
-          onClick={retry}
-          className="inline-flex items-center justify-center h-11 px-6 text-base font-medium rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-smooth"
+          onClick={handleClick}
+          className="inline-flex items-center justify-center h-11 px-6 text-base font-medium rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-smooth cursor-pointer"
         >
-          Try Again
+          {buttonLabel}
         </button>
       )}
     </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Header, Footer } from "@/components/layout";
+import { ErrorBoundary } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Real Estate App - Find Your Dream Property",
@@ -17,9 +18,11 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased flex flex-col min-h-screen">
         <Header />
-        <main className="flex-1">
-          {children}
-        </main>
+        <ErrorBoundary>
+          <main className="flex-1 py-8 md:py-12">
+            {children}
+          </main>
+        </ErrorBoundary>
         <Footer />
       </body>
     </html>

@@ -6,11 +6,11 @@
 
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { BackButton } from '@/components/ui/back-button';
 import Image from 'next/image';
 import { getOwnerById, getOwnerProperties } from '@/lib/api';
 import { PropertiesGrid } from '@/components/properties';
-import { Pagination } from '@/components/ui';
+import { OwnerPropertiesPaginationClient } from '@/components/owners/owner-properties-pagination-client';
 import { PropertyCardSkeleton } from '@/components/ui/skeletons';
 import { PAGINATION, ROUTES } from '@/lib/config/constants';
 import { formatDate } from '@/lib/utils/helpers';
@@ -42,6 +42,7 @@ export async function generateMetadata({ params }: OwnerPropertiesPageProps): Pr
   }
 }
 
+
 export default async function OwnerPropertiesPage({ params, searchParams }: OwnerPropertiesPageProps) {
   const { id } = await params;
   const searchParamsResolved = await searchParams;
@@ -55,25 +56,15 @@ export default async function OwnerPropertiesPage({ params, searchParams }: Owne
   }
 
   return (
-    <div className="min-h-screen pb-16">
-      {/* Back Button */}
-      <div className="container-custom py-4">
-        <Link
-          href={ROUTES.OWNERS}
-          className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors"
-        >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to owners
-        </Link>
-      </div>
+    <main className="min-h-screen pb-16">
+      <nav className="container-custom py-4" aria-label="breadcrumb">
+        <BackButton href={ROUTES.OWNERS}>Back to owners</BackButton>
+      </nav>
 
-      <div className="container-custom">
-        {/* Owner Header */}
-        <div className="glass rounded-3xl p-8 mb-12 animate-slide-up">
+      <section className="container-custom">
+        <header className="glass rounded-3xl p-8 mb-12 animate-slide-up">
           <div className="flex items-start gap-6">
-            <div className="relative h-24 w-24 rounded-full overflow-hidden shrink-0">
+            <figure className="relative h-24 w-24 rounded-full overflow-hidden shrink-0">
               {owner.photo ? (
                 <Image
                   src={owner.photo}
@@ -83,17 +74,16 @@ export default async function OwnerPropertiesPage({ params, searchParams }: Owne
                   className="object-cover"
                 />
               ) : (
-                <div className="h-full w-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold">
+                <div className="h-full w-full bg-linear-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold">
                   {owner.name.charAt(0).toUpperCase()}
                 </div>
               )}
-            </div>
+            </figure>
 
             <div className="flex-1">
               <h1 className="text-4xl font-bold text-foreground mb-3">
                 {owner.name}
               </h1>
-              
               <div className="space-y-2">
                 <p className="text-slate-600 dark:text-slate-400 flex items-center gap-2">
                   <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -102,7 +92,6 @@ export default async function OwnerPropertiesPage({ params, searchParams }: Owne
                   </svg>
                   {owner.address}
                 </p>
-                
                 {owner.birthday && (
                   <p className="text-slate-600 dark:text-slate-400 flex items-center gap-2">
                     <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -114,26 +103,27 @@ export default async function OwnerPropertiesPage({ params, searchParams }: Owne
               </div>
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Properties Section */}
-        <Suspense
-          key={page}
-          fallback={
-            <div className="space-y-8">
-              <div className="h-8 w-48 skeleton rounded" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <PropertyCardSkeleton key={i} />
-                ))}
+        <section aria-labelledby="owner-properties-heading">
+          <Suspense
+            key={page}
+            fallback={
+              <div className="space-y-8">
+                <div className="h-8 w-48 skeleton rounded" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <PropertyCardSkeleton key={i} />
+                  ))}
+                </div>
               </div>
-            </div>
-          }
-        >
-          <PropertiesContent ownerId={id} page={page} />
-        </Suspense>
-      </div>
-    </div>
+            }
+          >
+            <PropertiesContent ownerId={id} page={page} />
+          </Suspense>
+        </section>
+      </section>
+    </main>
   );
 }
 
@@ -150,18 +140,15 @@ async function PropertiesContent({ ownerId, page }: PropertiesContentProps) {
 
   return (
     <div className="space-y-8">
-      {/* Results Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-semibold text-foreground">
           {response.totalCount} {response.totalCount === 1 ? 'Property' : 'Properties'}
         </h2>
       </div>
 
-      {/* Properties Grid */}
-      <PropertiesGrid properties={response.data} />
+      <PropertiesGrid properties={response.data} hideOwner={true} />
 
-      {/* Pagination */}
-      <PaginationClient
+      <OwnerPropertiesPaginationClient
         currentPage={response.page}
         totalPages={response.totalPages}
         hasNextPage={response.hasNextPage}
@@ -169,42 +156,5 @@ async function PropertiesContent({ ownerId, page }: PropertiesContentProps) {
         ownerId={ownerId}
       />
     </div>
-  );
-}
-
-'use client';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
-function PaginationClient({
-  currentPage,
-  totalPages,
-  hasNextPage,
-  hasPreviousPage,
-  ownerId,
-}: {
-  currentPage: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-  ownerId: string;
-}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const handlePageChange = (newPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
-    router.push(`/owners/${ownerId}/properties?${params.toString()}`, { scroll: false });
-  };
-
-  return (
-    <Pagination
-      currentPage={currentPage}
-      totalPages={totalPages}
-      onPageChange={handlePageChange}
-      hasNextPage={hasNextPage}
-      hasPreviousPage={hasPreviousPage}
-    />
   );
 }

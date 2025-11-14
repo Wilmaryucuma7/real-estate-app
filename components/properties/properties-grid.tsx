@@ -5,15 +5,16 @@
 
 import { PropertyCard } from './property-card';
 import { PropertyCardSkeleton } from '@/components/ui/skeletons';
-import { EmptyState } from '@/components/ui';
+import { EmptyState, ErrorBoundary } from '@/components/ui';
 import type { PropertyDto } from '@/lib/types/api.types';
 
 interface PropertiesGridProps {
   properties: PropertyDto[];
   isLoading?: boolean;
+  hideOwner?: boolean;
 }
 
-export function PropertiesGrid({ properties, isLoading }: PropertiesGridProps) {
+export function PropertiesGrid({ properties, isLoading, hideOwner = false }: PropertiesGridProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -51,7 +52,9 @@ export function PropertiesGrid({ properties, isLoading }: PropertiesGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
       {properties.map((property) => (
-        <PropertyCard key={property.slug} property={property} />
+        <ErrorBoundary key={property.slug}>
+          <PropertyCard property={property} hideOwner={hideOwner} />
+        </ErrorBoundary>
       ))}
     </div>
   );
